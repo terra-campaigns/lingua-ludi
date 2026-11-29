@@ -62,8 +62,10 @@ Create `.agents/lingua-ludi/` parent directories if missing and create `.agents/
 
 Confirm zero Tier 1 files (`campaigns/`, `directory/`, `systems/`) or `.gitignore` were touched.
 If `.agents/context/references.json` is present and parseable, consume its `sources[]` array plus the per-source `slug`, `category`, and `digest_exists` fields, and print a gaps register while persisting zero files.
+Print the total as `Gaps: N` before the register lines; source lines print in `sources[]` array order, then category lines in first-appearance order.
 The register's total count is the number of sources with `digest_exists: false` plus the number of categories with no digest (a category in which every source has `digest_exists: false`).
 Print one line per no-digest source as `- <slug> (<category>): no digest`, and one line per no-digest category as `- category <category>: no digests`.
 Print `Gaps: 0` when the total count is zero.
 If `references.json` is absent or malformed, print one warning naming the file.
+A `sources` wrapper that is missing or not an array counts as malformed; a source missing `slug` or `category` is skipped as a row and counted in one warning naming the file plus the skipped-row count.
 Print the workspace path and the next command (`/lingua-play <campaign_id>`).

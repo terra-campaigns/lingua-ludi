@@ -337,7 +337,7 @@ Per-skill catalog tier policy (spec 002 §3.3):
 
 | Skill | Catalog tier handling |
 | :--- | :--- |
-| `lingua-play` | `catalog.json` is an on-demand grep index only; explicitly loaded entries render with an inline `[cat-T1]`/`[cat-T2]` label matching the entry's `tier`; the catalog is never rendered wholesale at startup. |
+| `lingua-play` | `catalog.json` is an on-demand grep index only; explicitly loaded entries render with an inline `[cat-T*]` label matching the entry's `tier` (`[cat-T?]` when `tier` is missing); the catalog is never rendered wholesale at startup. |
 | `lingua-promote` | Consumes `tier == 1` entries only, until https://github.com/terra-campaigns/lingua-ludi/issues/9 retargets staging to canon tier 2. |
 
 ---
