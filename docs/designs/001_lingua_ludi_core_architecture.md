@@ -7,7 +7,7 @@
 | Author | `efsalvarenga` |
 | Date | 2026-11-29 |
 | Spec Version | 0.2.3 |
-| Status | Approved (Human Sign-Off: `efsalvarenga`, 2026-11-27) |
+| Status | Approved (v0.2.3 amendment approved via spec 002 `docs/designs/002_live_setting_index_context.md`, Human Sign-Off: `efsalvarenga`, 2026-11-28; original v0.2.2 sign-off 2026-11-27) |
 | Target Product Milestone | `v0.1.0` (Zero-Python Multi-Persona Skill Kit, Language Packs & Campaign-Repo Staging) |
 
 ## Changelog
@@ -494,7 +494,7 @@ Because `v0.1.0` contains no Python runtime code, verification validates structu
 
 ## 9. Goldfish Review Gates
 
-### 9.1 Approved Specification: Spec Version 0.2.2
+### 9.1 Approved Specification: Spec Version 0.2.3
 
 * **Status:** Approved (`2026-11-27`, human sign-off by `efsalvarenga`) — two zero-context Goldfish EGM review rounds completed with all blocking and accepted findings resolved or explicitly deferred; consolidated summary recorded in [001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md).
   Ready to draft and review `docs/plans/001_lingua_ludi_core_architecture_plan.md`.
