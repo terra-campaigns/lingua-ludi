@@ -5,15 +5,16 @@
 | Metadata | Value |
 | :--- | :--- |
 | Author | `efsalvarenga` |
-| Date | 2026-11-27 |
-| Spec Version | 0.2.2 |
-| Status | Approved (Human Sign-Off: `efsalvarenga`, 2026-11-27) |
+| Date | 2026-11-29 |
+| Spec Version | 0.2.3 |
+| Status | Approved (v0.2.3 amendment approved via spec 002 `docs/designs/002_live_setting_index_context.md`, Human Sign-Off: `efsalvarenga`, 2026-11-28; original v0.2.2 sign-off 2026-11-27) |
 | Target Product Milestone | `v0.1.0` (Zero-Python Multi-Persona Skill Kit, Language Packs & Campaign-Repo Staging) |
 
 ## Changelog
 
 | Spec Version | Summary |
 | :--- | :--- |
+| 0.2.3 | Amended per approved spec 002 (Live Setting-Index Context v0.1.3, `docs/designs/002_live_setting_index_context.md`): §1.5 harness-tier vs canon-tier terminology; §3.3 ownership rows extended to all of `.agents/context/` plus host-written `_gm-materials/session-summaries/` and `_gm-materials/digests/`; §3.6 per-skill catalog tier-policy table and grep-on-demand rule; §5.2 blanket `tier == 1` risk row updated to match. |
 | 0.2.2 | Approved 2026-11-27 by `efsalvarenga` after resolving Round 2 zero-context Goldfish EGM review (`omp` / `mistral/mistral-large-latest`, `high`): pinned session-start crash-recovery and `pending_coach_turns` drain ordering (`R2-M1`); mandated `git check-ignore -q _gm-materials/` semantics and defined non-Git standalone warning behaviour (`R2-M2`); corrected `catalog.json` consumed field count from six to five (`R2-M3`); aligned `canonical_language` fallback condition between §3.2 and §4.2 (`R2-M4`); removed maintainer-attribution prefixes in §6 and added external SRS and portable prompt-bundle rows (`R2-M5`); deferred Tier 3 no-subagent fallback to `v0.2.0` in https://github.com/terra-campaigns/lingua-ludi/issues/3 so `lingua-coach` is unconditionally the sole writer of `ledger.md` (`R2-M6`); unified `pending_coach_turns` and `observed_source_sha`, narrowed meta-leak scan markers to structural tokens with warn-and-annotate behaviour, added missing Language Pack abort, pinned OOC regex, and aligned §9.1 review links. |
 | 0.2.1 | Resolved Round 1 external Goldfish EGM review findings (`M1–M12`, `N2–N9`; `N1` declined by author, `M6` deferred to `v0.2.0` in https://github.com/terra-campaigns/lingua-ludi/issues/2): defined subagent harness tiers, race-free `ledger.md` reads, bounded close drain and crash recovery, `.active_session` concurrency guard, per-persona context ceilings, untrusted-data framing, shell meta-leak scan, `.gitignore` hard-abort behaviour, consistent retrieval count, `canonical_language` precedence, and `log.md`/`sessions/` file contracts. |
 | 0.2.0 | Replaced the Python state-machine draft with a zero-Python, Markdown-and-skills harness installed alongside `oude-mechanismen` and executed inside host campaign repositories, using player-owned 24XX mechanics, multi-persona subagents, and strict write ownership under `_gm-materials/lingua-ludi/<campaign>/`. |
@@ -87,6 +88,7 @@ The following items are out of scope for `v0.1.0`:
 
 * **Vault / Host Campaign Repository:** Used interchangeably for the user's campaign repository where Lingua Ludi skills are invoked (for example an `oude-mechanismen` Obsidian/Jekyll vault or a standalone Markdown campaign directory).
 * **Tier 1 Canon:** Published campaign notes residing under `campaigns/`, `directory/`, and `systems/` (indexed with `tier: 1` in `.agents/context/catalog.json` when using `oude-mechanismen`).
+* **Harness tier vs canon tier:** "harness Tier 1/2" means subagent capability (§3.2); "canon tier 1/2/3" means vault layers defined by the host `.agents/AGENTS.md` — published notes, confirmed rulings plus session summaries, and reference digests respectively (spec 002 §1.5).
 * **24XX:** Micro-scene tabletop ruleset from the [24XX SRD](https://jasontocci.itch.io/24xx) (CC BY 4.0 Jason Tocci), detailed in §3.4.
 * **CEFR:** [Common European Framework of Reference for Languages](https://www.coe.int/en/web/common-european-framework-reference-languages) (`A2`, `B1`, `B2`, `C1`), used to bound vocabulary ceiling, sentence complexity, and register guidance in Language Packs.
 * **BCP-47 & `<iso>`:** [BCP-47](https://www.rfc-editor.org/info/bcp47) language tags (such as `nl` for Dutch or `en-GB` for British English); the `<iso>` path segment in `languages/<iso>/` and `glossary.<iso>.yml` is the lowercased primary language subtag (e.g. `nl`).
@@ -262,7 +264,7 @@ Write ownership is strictly partitioned to prevent file races and accidental Tie
 
 | Path (inside host campaign repo) | Writer | Read Access |
 | :--- | :--- | :--- |
-| `campaigns/`, `directory/`, `systems/`, `.agents/AGENTS.md`, `.agents/context/catalog.json`, `.gitignore` | **Human only** (read-only to all `lingua-ludi` agents) | GM, `lingua-init` (`.gitignore` check via `git check-ignore`), `lingua-promoter`, `lingua-npc` (assigned note only) |
+| `campaigns/`, `directory/`, `systems/`, `.agents/AGENTS.md`, `.agents/context/` (all files, incl. `catalog.json`, `references.json`, `decisions.md`, `rolling_glossary.md` when present), `.gitignore` | **Human only** (read-only to all `lingua-ludi` agents) | GM, `lingua-init` (`.gitignore` check via `git check-ignore`), `lingua-play` (read-only Live Setting Index), `lingua-promoter`, `lingua-npc` (assigned note only) |
 | `.agents/lingua-ludi/glossary.<iso>.yml` | `lingua-init` (create if absent), then **Human** | GM, `lingua-wingman`, `lingua-npc`, `lingua-promoter` |
 | `_gm-materials/lingua-ludi/<campaign>/.active_session` | **GM only** (created on start, removed on close) | GM |
 | `_gm-materials/lingua-ludi/<campaign>/campaign.yml` | `lingua-init` / Human | GM, `lingua-coach`, `lingua-promoter` |
@@ -271,6 +273,7 @@ Write ownership is strictly partitioned to prevent file races and accidental Tie
 | `_gm-materials/lingua-ludi/<campaign>/sessions/<session_id>.md` | **GM only** | GM, `lingua-coach` (crash recovery & Tier 2 close only), `lingua-promoter` (`[OOC]` stripped) |
 | `_gm-materials/lingua-ludi/<campaign>/ledger.md` | **`lingua-coach` only** | `lingua-coach`, GM (startup step 4 only, after any recovery/drain) |
 | `_gm-materials/lingua-ludi/<campaign>/exports/<session_id>/` | **`lingua-promoter` only** | Human, `lingua-promoter` |
+| `_gm-materials/session-summaries/`, `_gm-materials/digests/` | **Host/engine only** (written by the host's own tooling; read-only to all `lingua-ludi` agents; gitignored) | GM (read-only) |
 
 ### 3.4 Player-Owned 24XX Mechanics & OOC Pause Rule
 
@@ -320,8 +323,8 @@ Lingua Ludi relies only on the `entries` array and five per-entry fields: `path`
 
 `lingua-play` and `lingua-promote` enforce four rules when reading `catalog.json` and staging exports:
 
-1. **Tier 1 Filtering:** Filter `entries` to `tier == 1` for canon grounding and Tier 1 export targets; ignore `tier != 1` records (such as `rolling_glossary.md`) for `update_existing_entry` proposals.
-2. **Lazy Note Loading:** Use `catalog.json` strictly as a navigation index (matching `oude-mechanismen`'s lazy-read convention); open only the specific Tier 1 Markdown files needed for the active scene or Spotlight NPC.
+1. **Tier Policy (per skill — see table below):** `lingua-promote` filters `entries` to `tier == 1` for Tier 1 export targets and ignores `tier != 1` records (such as `rolling_glossary.md`) for `update_existing_entry` proposals; `lingua-play` loads the catalog as an on-demand grep index and renders any explicitly loaded entry with an inline `[cat-T*]` label matching its `tier`.
+2. **Lazy Note Loading & Grep-on-Demand:** Use `catalog.json` strictly as a navigation/grep index (matching `oude-mechanismen`'s lazy-read convention), never rendered wholesale at startup; open only the specific Markdown files needed for the active scene or Spotlight NPC, rendering each loaded catalog line with its inline `[cat-T*]` label.
 3. **Staging Proposal Contract (`exports/<session_id>/tier1_proposal.md`):**
    * Classifies each canon-altering outcome as `update_existing_entry`, `propose_new_entry`, or `session_chronicle_note` (empty sessions explicitly state that no Tier 1 changes are proposed).
    * Every `update_existing_entry` item cites the exact `path` and `observed_source_sha` from `catalog.json` (or `observed_source_sha: n/a (no catalog.json)` in standalone vaults) so the human reviewer can spot upstream drift before editing the Tier 1 file.
@@ -329,6 +332,13 @@ Lingua Ludi relies only on the `entries` array and five per-entry fields: `path`
    * Optionally includes a publishable chapter draft (stripping all `[OOC]` exchanges, state blocks, and coaching data, adapted from `dutch-tutor`'s novelised play-report convention) ready for manual promotion into `campaigns/`.
 4. **Structural Meta-Leak Scan (Warn-and-Annotate):** Before reporting staging complete, `lingua-promote` runs a shell text scan (`rg` or `grep`, where shell tools are available; marked `n/a (no shell)` otherwise) on `exports/<session_id>/tier1_proposal.md` for structural coaching markers (`ledger.md`, `CEFR`, `clean_uses`, `next_due`, `pending_coach_turns`, and `err-` item slugs).
    Any match does not delete the staged file; `lingua-promote` prepends a visible `WARNING: potential coaching meta-leak` callout listing matching lines for human inspection before promotion.
+
+Per-skill catalog tier policy (spec 002 §3.3):
+
+| Skill | Catalog tier handling |
+| :--- | :--- |
+| `lingua-play` | `catalog.json` is an on-demand grep index only; explicitly loaded entries render with an inline `[cat-T*]` label matching the entry's `tier` (`[cat-T?]` when `tier` is missing); the catalog is never rendered wholesale at startup. |
+| `lingua-promote` | Consumes `tier == 1` entries only, until https://github.com/terra-campaigns/lingua-ludi/issues/9 retargets staging to canon tier 2. |
 
 ---
 
@@ -436,7 +446,7 @@ terms:
 | Slow or chatty turns | Spawning Wingman and NPCs on every routine line | Routine actions stay in the GM main session; `wingman.policy` defaults to `on_request`; Spotlight NPCs spawn only on direct engagement and cap at `max_active_npcs` (default `2`, range `1..2`). |
 | NPC canon contradiction or state hijacking | Spotlight NPC invents world outcomes or breaks Tier 1 lore | NPC subagent receives only its Tier 1 note + Scene Handoff Packet, returns dialogue/reactions only, and has zero write authority over `state.md`. |
 | Stale parent `catalog.json` | Host vault notes changed after play began | `lingua-promoter` records the exact `observed_source_sha` from `catalog.json` on every `update_existing_entry` item (note: `catalog.json` uses 8-char SHA-256 prefixes, a 32-bit drift signal with ~2⁻³² collision probability per change, acceptable at campaign-vault scale). |
-| Tier 2 `rolling_glossary.md` misclassified as Tier 1 | `oude-mechanismen` indexes `rolling_glossary.md` with `tier: 2` | Skills filter `catalog.json` to `tier == 1` and forbid `update_existing_entry` against non-Tier-1 paths. |
+| Tier 2 `rolling_glossary.md` misclassified as Tier 1 | `oude-mechanismen` indexes `rolling_glossary.md` with `tier: 2` | `lingua-promote` filters `catalog.json` to `tier == 1` and forbids `update_existing_entry` against non-Tier-1 paths; `lingua-play` renders any explicitly loaded catalog entry with its inline `[cat-T*]` label so non-Tier-1 reads stay visibly labelled (spec 002 §3.3). |
 | Personal coaching data pushed to public campaign repo | Host Git repo does not ignore `_gm-materials/`, or directory is non-Git | Inside Git repos, `lingua-init` runs `git check-ignore -q _gm-materials/` and hard-aborts with manual instructions if ignored check fails (never editing `.gitignore` itself); in non-Git directories, prints an explicit unprotected-directory warning. |
 | Missing Language Pack at init | User requests an `<iso>` with no `languages/<iso>/pack.md` | `lingua-init` hard-aborts without writing files and lists available packs under `$LINGUA_LUDI_ROOT/languages/`. |
 | Harness lacks subagent tools | User invokes `lingua-play` in a single-context client | `lingua-play` refuses cleanly and informs the user that `v0.1.0` requires a subagent-capable harness (tracked for `v0.2.0` in https://github.com/terra-campaigns/lingua-ludi/issues/3). |
@@ -484,9 +494,9 @@ Because `v0.1.0` contains no Python runtime code, verification validates structu
 
 ## 9. Goldfish Review Gates
 
-### 9.1 Approved Specification: Spec Version 0.2.2
+### 9.1 Approved Specification: Spec Version 0.2.3
 
-* **Status:** Approved (`2026-11-27`, human sign-off by `efsalvarenga`) — two zero-context Goldfish EGM review rounds completed with all blocking and accepted findings resolved or explicitly deferred; consolidated summary recorded in [001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md).
+* **Status:** Approved (`2026-11-27`, human sign-off by `efsalvarenga`; v0.2.3 amendment approved via spec 002, sign-off `efsalvarenga`, `2026-11-28`) — two zero-context Goldfish EGM review rounds completed with all blocking and accepted findings resolved or explicitly deferred; consolidated summary recorded in [001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md).
   Ready to draft and review `docs/plans/001_lingua_ludi_core_architecture_plan.md`.
 * **Sign-Off Criteria:**
   1. Zero-context Goldfish EGM reviews converged with all blocking and accepted Major findings resolved or explicitly deferred ([001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md)) — **Satisfied**.
