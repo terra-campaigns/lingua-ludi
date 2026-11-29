@@ -496,7 +496,7 @@ Because `v0.1.0` contains no Python runtime code, verification validates structu
 
 ### 9.1 Approved Specification: Spec Version 0.2.3
 
-* **Status:** Approved (`2026-11-27`, human sign-off by `efsalvarenga`) — two zero-context Goldfish EGM review rounds completed with all blocking and accepted findings resolved or explicitly deferred; consolidated summary recorded in [001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md).
+* **Status:** Approved (`2026-11-27`, human sign-off by `efsalvarenga`; v0.2.3 amendment approved via spec 002, sign-off `efsalvarenga`, `2026-11-28`) — two zero-context Goldfish EGM review rounds completed with all blocking and accepted findings resolved or explicitly deferred; consolidated summary recorded in [001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md).
   Ready to draft and review `docs/plans/001_lingua_ludi_core_architecture_plan.md`.
 * **Sign-Off Criteria:**
   1. Zero-context Goldfish EGM reviews converged with all blocking and accepted Major findings resolved or explicitly deferred ([001_lingua_ludi_core_architecture_review.md](../reviews/001_lingua_ludi_core_architecture_review.md)) — **Satisfied**.

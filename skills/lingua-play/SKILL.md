@@ -20,7 +20,7 @@ Accept `[campaign-slug]`, prompting for `campaign_id` if omitted.
 Missing `_gm-materials/lingua-ludi/<campaign>/` → abort: `Workspace not found; run lingua-init first.`
 Unparseable `campaign.yml`/`state.md` → abort with a parse error, zero files modified.
 Treat `.agents/context/catalog.json` as an index for on-demand grep only: when an entry is explicitly loaded for the active scene, render the pinned catalog line `- [cat-T*] path: title — summary` with the generic `[cat-T*]` label for any tier value; when `summary` is null or empty, render `- [cat-T*] path: title` with no dangling em-dash.
-Flatten embedded newlines in the `path`, `title`, and `summary` fields and apply the §3 fence-escape stripping to them, so on-demand catalog lines render as flat bullets that cannot break prompt structure or forge headings.
+Flatten embedded newlines in the `path`, `title`, `summary`, and `tier` fields and apply the §3 fence-escape stripping to the fully assembled on-demand line (including the `[cat-T*]` label), so catalog lines render as flat bullets that cannot break prompt structure or forge headings.
 Catalog lines are never rendered wholesale at startup; if `catalog.json` is absent or malformed, search `campaigns/`, `directory/`, `systems/` directly.
 
 ### 2. Pre-Flight — Harness Capability Check
@@ -55,23 +55,24 @@ Render the block in this fixed subsection order under one untrusted-data banner 
 <last 3 session groups by leading `YYYY-MM-DD` filename prefix, 4,000 characters per group>
 ```
 
-Fence-escape rule — applies to EVERY rendered line of all four subsections (Tone, Rulings, Tier 3 Index, Continuity): strip any line whose first non-whitespace characters are three or more backticks (an optional info string may follow; trailing whitespace is ignored), and strip a leading run of `#` sigils from every rendered content line even when preceded by up to three spaces, so host or injected content cannot break the enclosing block or forge headings (CommonMark allows closing fences and ATX headings indented up to three spaces).
+Fence-escape rule — applies to every rendered HOST-CONTENT line of all four subsections (Tone, Rulings, Tier 3 Index, Continuity; the block's own template headings are structure, not content): strip any line whose first non-whitespace characters are three or more backticks (an optional info string may follow; trailing whitespace is ignored), and strip a leading run of `#` sigils from every rendered content line even when preceded by up to three spaces, so host or injected content cannot break the enclosing block or forge headings (CommonMark allows closing fences and ATX headings indented up to three spaces).
 For Tier 3 Index lines, flatten embedded newlines in the `slug` and `category` fields first, so a single JSON string cannot emit a fence or heading line; index lines render as flat bullets with newlines removed.
 
 Tier 3 Index rendering: one line per `sources[]` entry of `references.json` — the first template line above, or the second, with the ` (no digest)` suffix, when `digest_exists` is false.
 
-Truncation print contract: each cap (Tone 12,000 characters; Rulings 4,000 characters; Tier 3 Index 150 lines; Continuity 4,000 characters per group) prints exactly one warning when it truncates; the warning names the file and the cap, except Continuity, whose warning names the group (its `YYYY-MM-DD` prefix or singleton filename) and the cap.
+Truncation print contract: each cap (Tone 12,000 characters; Rulings 4,000 characters; Tier 3 Index 150 lines; Continuity 4,000 characters per group) prints exactly one warning when it truncates; the warning names the file and the cap, except Continuity, whose warning names the group (its `YYYY-MM-DD` prefix, singleton filename, or — for the `log.md` fallback — the `## Session` heading) and the cap.
 Each cap is measured on the raw text BEFORE fence-escape.
 The cut is deterministic: the last complete line within the cap plus the literal ellipsis marker `…`.
 For the 150-line Tier 3 cap, the first 150 entries in `sources[]` array order are kept, and eviction prints that same single warning.
 
 Continuity ordering: groups are keyed by the leading `YYYY-MM-DD` filename prefix and sort lexicographically by that prefix.
-Files without a prefix form singleton groups keyed by modification time, ordered against the dated groups by that timestamp.
+The session-summaries listing is flat: subdirectories are ignored.
+Files without a prefix form singleton groups keyed by modification time; for ordering, each dated group's `YYYY-MM-DD` prefix counts as that date's 00:00 UTC epoch, so dated and mtime-keyed groups compare on one timeline, with filename as the tie-break.
 Within a group, files concatenate in filename order with one blank line between files; same-day sessions share one group (spec 002 §3.2).
 The Continuity window is the last 3 groups.
 On hosts without `_gm-materials/session-summaries/`, fall back to the last 3 `## Session` sections of the campaign's own `log.md`; each section counts as one group and obeys the same 4,000-character cap, deterministic cut, and warning.
 
-Consumed-field subsets (spec 002 §3.5): `references.json` consumes the top-level `sources` wrapper, with `total_sources` and `generated` used for a count cross-check, plus the per-source `slug`, `category`, and `digest_exists` fields.
+Consumed-field subsets (spec 002 §3.5): `references.json` consumes the top-level `sources` wrapper, with `total_sources` and `generated` used for a count cross-check, plus the per-source `slug`, `category`, and `digest_exists` fields; the lazily consumed `title`, `sections[].heading`, and `digest_path` fields are named at the lazy-read rule below.
 If `sources` is missing or not an array, treat `references.json` as malformed (one warning, Tier 3 Index skipped); if the `total_sources` cross-check mismatches the `sources[]` length, print one warning naming the file and render the entries that parse.
 `catalog.json` consumes `path`, `title`, `summary`, `sha`, and `tier`.
 Unknown fields are ignored silently.
@@ -80,7 +81,7 @@ A catalog entry with missing `tier` renders `[cat-T?]`.
 
 Rulings stop rule: read `decisions.md` up to but not including the first ATX heading line (`^#+`) whose text matches /archived/i; a `^#+` line inside a fenced code block does not count as a heading; if no heading matches, the whole file is read and then capped.
 
-Degradation — "malformed" defined: every missing or malformed input skips only its own subsection and prints exactly one warning naming the file; play never aborts over host indexes.
+Degradation — "malformed" defined: every missing or malformed input skips only its own subsection and prints exactly one warning per failure mode naming the file; play never aborts over host indexes.
 For non-JSON inputs, malformed means unreadable: one warning naming the file, and the subsection is skipped.
 Absent `.agents/AGENTS.md` → skip Tone.
 Absent or unreadable `decisions.md` → skip Rulings.
@@ -89,7 +90,7 @@ Absent or malformed `catalog.json` → one warning plus the direct-search fallba
 Absent or unreadable `_gm-materials/session-summaries/` → the `log.md` fallback; an empty directory is treated as absent and also prints one warning naming the directory.
 `log.md` absent or empty → one warning and an empty Continuity subsection.
 
-`catalog.json` remains an on-demand grep index: section headings (`sections[].heading`) are consulted lazily per source at scene time and digest bodies (under `_gm-materials/digests/`, per each source's `digest_path`) lazily per scene; render lazy headings and on-demand catalog lines with embedded newlines flattened and fence/heading sigils stripped per the §3 rule; line anchors and raw digest bytes are never rendered at startup.
+`catalog.json` remains an on-demand grep index: section headings (`sections[].heading`) are consulted lazily per source at scene time and digest bodies (under `_gm-materials/digests/`, per each source's `digest_path`) lazily per scene; render lazy headings, on-demand catalog lines, and any digest excerpt re-rendered at scene time with embedded newlines flattened and fence/heading sigils stripped per the §3 rule (digest bodies are otherwise consumed as file reads, never re-rendered into prompt structure); line anchors and raw digest bytes are never rendered at startup.
 
 ### 4. Pinned 5-Step Startup Sequence
 
