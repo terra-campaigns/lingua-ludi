@@ -61,4 +61,5 @@ Create `.agents/lingua-ludi/` parent directories if missing and create `.agents/
 ### 7. Post-Init Check
 
 Confirm zero Tier 1 files (`campaigns/`, `directory/`, `systems/`) or `.gitignore` were touched.
+If `.agents/context/references.json` is present and parseable, print a gaps register — a total count plus one line per source with `digest_exists: false` and one line per category in which every source has `digest_exists: false` (a "category with no digest") — and persist zero files; if it is absent or malformed, print one warning naming the file.
 Print the workspace path and the next command (`/lingua-play <campaign_id>`).
